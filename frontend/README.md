@@ -7,8 +7,9 @@ Site de documentação feito com [Docusaurus](https://docusaurus.io/) 3.
 | Comando | Descrição |
 | --- | --- |
 | `npm install` | Instala as dependências (Node 22, veja `.nvmrc`) |
-| `npm start` | Servidor local com hot reload em `http://localhost:3000/portal-dev/` |
+| `npm start` | Servidor local com hot reload em `http://localhost:3001/portal/` |
 | `npm run build` | Gera o site estático em `build/` (falha em links quebrados) |
+| `npm run build:admin` | `build` + gera `build/portal-build.json` (o pacote que o Admin baixa) |
 | `npm run serve` | Serve o `build/` localmente, inclusive a busca |
 | `npm run typecheck` | Verifica os tipos TypeScript |
 

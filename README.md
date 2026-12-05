@@ -7,7 +7,7 @@
 
 ### Confira meu caderno de estudos:
 
-[![portfolio](https://img.shields.io/badge/Caderno_de_Estudos_-_portal_dev-F98855?style=for-the-badge&logo=ko-fi&logoColor=white)](https://elizfab.github.io/portal-dev/)
+[![portal](https://img.shields.io/badge/Portal_Dev_-_somente_com_login-F98855?style=for-the-badge&logo=ko-fi&logoColor=white)](https://admin-elizabetefabri.vercel.app/portal/)
 
 ## Sobre
 
@@ -112,13 +112,15 @@ Repositório de manual de estudos com documentação organizada por categorias e
 
 ## Portal (Docusaurus)
 
-O site fica em [`frontend/`](./frontend/) e é publicado no GitHub Pages a cada push na `main`
-(workflow em [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)).
+⚠️ **Privado.** O site em [`frontend/`](./frontend/) não é mais publicado no
+GitHub Pages: o CI gera o build e o publica na release `portal-build`, e o
+**Admin** o serve em `/portal`, só para quem está logado
+([ADR-013 do Admin](https://github.com/elizfab/admin/blob/main/docs/decisions/ADR-013-portal-dev-protegido.md)).
 
 ```bash
 cd frontend
 npm install
-npm start      # http://localhost:3000/portal-dev/
+npm start      # http://localhost:3001/portal/
 ```
 
 Veja [`frontend/README.md`](./frontend/README.md) para a estrutura e o modelo de página.

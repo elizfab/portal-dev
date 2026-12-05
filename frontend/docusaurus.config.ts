@@ -5,7 +5,13 @@ import { themes as prismThemes } from 'prism-react-renderer';
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
 const repoUrl = 'https://github.com/elizfab/portal-dev';
-const baseUrl = '/portal-dev/';
+
+// O portal é servido PELO ADMIN, em <admin>/portal/, só para quem está logado.
+// Os valores vêm do ambiente para o mesmo build funcionar local e em produção:
+//   PORTAL_URL      → origem do Admin (ex.: https://admin-elizabetefabri.vercel.app)
+//   PORTAL_BASE_URL → caminho do portal dentro do Admin (sempre com "/" no fim)
+const siteUrl = process.env.PORTAL_URL ?? 'http://localhost:3000';
+const baseUrl = process.env.PORTAL_BASE_URL ?? '/portal/';
 
 const config: Config = {
   title: 'Portal Dev',
@@ -17,11 +23,9 @@ const config: Config = {
     faster: true,
   },
 
-  // GitHub Pages: https://elizfab.github.io/portal-dev/
-  url: 'https://elizfab.github.io',
+  // Servido pelo Admin em /portal (ADR-013): não há mais GitHub Pages.
+  url: siteUrl,
   baseUrl,
-  organizationName: 'elizfab',
-  projectName: 'portal-dev',
   trailingSlash: false,
 
   onBrokenLinks: 'throw',
@@ -137,10 +141,11 @@ const config: Config = {
             { label: 'Observabilidade', to: '/docs/observability' },
             { label: 'Sistemas Operacionais', to: '/docs/operatingsystems' },
             { label: 'Metodologias', to: '/docs/methodologies' },
-            { label: 'Gestão de projetos', to: '/docs/gestao-projetos' },
           ],
         },
         { to: '/docs/guia-de-estilo', label: 'Guia de estilo', position: 'left' },
+        // URL absoluta: o Docusaurus não acrescenta o baseUrl, então volta ao Admin.
+        { href: `${siteUrl}/dashboard`, label: '← Admin', position: 'right', target: '_self' },
         {
           href: repoUrl,
           position: 'right',
