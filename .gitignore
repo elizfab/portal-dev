@@ -1,0 +1,33 @@
+# Dependências
+node_modules/
+
+# Build
+build/
+dist/
+.docusaurus/
+
+# Testes e cobertura
+coverage/
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editores e SO
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.DS_Store
+Thumbs.db
