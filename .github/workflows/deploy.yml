@@ -1,21 +1,27 @@
-name: Deploy Portal Dev
+# Portal Dev → Admin
+# - Em PR: só valida (typecheck + build).
+# - Na main: gera o pacote do portal, publica como asset da release
+#   "portal-build" e pede um novo deploy do Admin (deploy hook da Vercel).
+# O portal NÃO é mais publicado no GitHub Pages: quem o serve é o Admin,
+# só para quem está logado.
+name: Portal Dev
 
 on:
   push:
     branches: [main]
     paths:
-      - 'frontend/**'
-      - '.github/workflows/deploy.yml'
+      - "frontend/**"
+      - ".github/workflows/deploy.yml"
   pull_request:
     paths:
-      - 'frontend/**'
+      - "frontend/**"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages-${{ github.ref }}
+  group: portal-${{ github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -36,22 +42,48 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run typecheck
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - name: Build para o Admin
+        run: npm run build:admin
+        env:
+          # Origem do Admin (variável do repositório, não é segredo).
+          PORTAL_URL: ${{ vars.ADMIN_URL }}
+          PORTAL_BASE_URL: /portal/
+      - name: Empacotar
+        run: tar -czf portal-build.tar.gz -C build .
+      - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
         with:
-          path: frontend/build
+          name: portal-build
+          path: frontend/portal-build.tar.gz
+          retention-days: 1
 
-  deploy:
+  publish:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      contents: write # criar/atualizar a release
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: portal-build
+          path: frontend
+      - name: Publicar na release "portal-build"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view portal-build >/dev/null 2>&1 || \
+            gh release create portal-build --title "Pacote do Portal Dev para o Admin" \
+              --notes "Atualizado automaticamente a cada push na main. Não apague." --latest=false
+          gh release upload portal-build portal-build.tar.gz --clobber
+      - name: Pedir novo deploy do Admin
+        env:
+          ADMIN_DEPLOY_HOOK: ${{ secrets.ADMIN_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$ADMIN_DEPLOY_HOOK" ]; then
+            echo "::warning::Segredo ADMIN_DEPLOY_HOOK ausente: o Admin só verá o portal novo no próximo deploy."
+            exit 0
+          fi
+          curl -fsS -X POST "$ADMIN_DEPLOY_HOOK" > /dev/null
+          echo "Deploy do Admin solicitado."
